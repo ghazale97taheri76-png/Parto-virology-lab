@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمایشگاه ویروس‌شناسی پرتو</title>
+
+<!-- ==========================================================
+     FONTS
+     Vazirmatn: primary typeface, handles Persian script natively
+     Space Grotesk: used sparingly for small English/numeric labels
+     ========================================================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ==========================================================
+     DESIGN TOKENS
+     ========================================================== */
+  :root{
+    /* Color: deep lab-teal atmosphere, brass/amber instrument accent */
+    --bg-0:        #071E1D;   /* base darkness, like a dimmed lab at night */
+    --bg-1:        #0C302E;  /* gradient midpoint */
+    --bg-2:        #123F3B;  /* gradient edge */
+    --glass:       rgba(234, 246, 243, 0.06);
+    --glass-strong:rgba(234, 246, 243, 0.10);
+    --border:      rgba(234, 246, 243, 0.14);
+    --ink:         #EAF6F3;
+    --ink-soft:    #9FC7C0;
+    --amber:       #E3A23B;   /* brass instrument / slide-stain accent */
+    --teal-bright: #3FC2AE;   /* culture-glow accent */
+
+    /* Layout */
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --content-w: 640px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  body{
+    font-family: 'Vazirmatn', sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(63,194,174,0.16), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(227,162,59,0.10), transparent 55%),
+      linear-gradient(160deg, var(--bg-0), var(--bg-1) 45%, var(--bg-2));
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ==========================================================
+     AMBIENT LAB BACKGROUND
+     A field of slow-drifting "culture" particles (petri-dish motif)
+     rendered once in SVG and repeated with CSS animation.
+     Respects prefers-reduced-motion.
+     ========================================================== */
+  .lab-field{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .lab-field span{
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(63,194,174,0.55), rgba(63,194,174,0) 70%);
+    filter: blur(0.5px);
+    animation: drift 18s ease-in-out infinite;
+  }
+
+  @keyframes drift{
+    0%,100%   { transform: translateY(0)    translateX(0);    }
+    50%       { transform: translateY(-26px) translateX(10px); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .lab-field span{ animation: none; }
+  }
+
+  /* ==========================================================
+     LAYOUT SHELL
+     ========================================================== */
+  .page{
+    position: relative;
+    z-index: 1;
+    max-width: var(--content-w);
+    margin: 0 auto;
+    padding: 64px 20px 60px;
+  }
+
+  header{
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .crest{
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+  }
+
+  .crest svg{ width: 30px; height: 30px; stroke: var(--teal-bright); }
+
+  .eyebrow{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal-bright);
+    margin-bottom: 18px;
+  }
+
+  .eyebrow::before, .eyebrow::after{
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--teal-bright), transparent);
+  }
+
+  h1{
+    font-size: clamp(26px, 5vw, 34px);
+    font-weight: 800;
+    line-height: 1.5;
+    margin: 0 0 14px;
+  }
+
+  header p{
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    line-height: 1.9;
+    max-width: 46ch;
+    margin: 0 auto;
+  }
+
+  /* ==========================================================
+     LINK CARDS
+     Each card is a single destination — the page's only job
+     is to route the visitor to exactly one of these three places.
+     ========================================================== */
+  .links{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .link-card{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 20px;
+    text-decoration: none;
+    color: inherit;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(10px);
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+
+  .link-card:hover,
+  .link-card:focus-visible{
+    transform: translateY(-3px);
+    border-color: rgba(63,194,174,0.45);
+    background: var(--glass-strong);
+  }
+
+  .link-card:focus-visible{
+    outline: 2px solid var(--teal-bright);
+    outline-offset: 3px;
+  }
+
+  .link-icon{
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-md);
+    background: rgba(63,194,174,0.12);
+  }
+
+  .link-card.accent .link-icon{
+    background: rgba(227,162,59,0.16);
+  }
+
+  .link-icon svg{ width: 22px; height: 22px; stroke: var(--teal-bright); }
+  .link-card.accent .link-icon svg{ stroke: var(--amber); }
+
+  .link-copy{ flex: 1 1 auto; min-width: 0; }
+
+  .link-tag{
+    display: block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal-bright);
+    margin-bottom: 4px;
+  }
+
+  .link-card.accent .link-tag{ color: var(--amber); }
+
+  .link-title{
+    font-size: 16.5px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .link-desc{
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .link-arrow{
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    stroke: var(--ink-soft);
+    transform: rotate(180deg); /* arrow points left, matching RTL reading direction */
+  }
+
+  footer{
+    text-align: center;
+    margin-top: 44px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Ambient drifting particles; purely decorative, aria-hidden -->
+  <div class="lab-field" aria-hidden="true" id="labField"></div>
+
+  <div class="page">
+
+    <header>
+      <div class="crest">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 2v6l-5 9a3 3 0 0 0 2.6 4.5h10.8A3 3 0 0 0 20 17l-5-9V2"/>
+          <path d="M8.5 15h7"/>
+        </svg>
+      </div>
+      <span class="eyebrow">آزمایشگاه ویروس‌شناسی</span>
+      <h1>آزمایشگاه ویروس‌شناسی پرتو</h1>
+      <p>سه راه ساده برای دریافت نوبت، ارتباط مستقیم، و دنبال‌کردن آموزش‌های تخصصی بیماری‌های ویروسی.</p>
+    </header>
+
+    <main class="links">
+
+      <!-- Destination 1: appointment form -->
+      <a class="link-card" href="https://survey.porsline.ir/s/eTXN3rSM" target="_blank" rel="noopener">
+        <span class="link-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </span>
+        <span class="link-copy">
+          <span class="link-tag">رایگان</span>
+          <span class="link-title">دریافت نوبت مشاوره رایگان</span>
+          <p class="link-desc">برای دریافت نوبت مشاوره رایگان، فرم زیر را پر کنید.</p>
+        </span>
+        <svg class="link-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+
+      <!-- Destination 2: direct contact -->
+      <a class="link-card accent" href="https://rubika.ir/Partovirologylab" target="_blank" rel="noopener">
+        <span class="link-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </span>
+        <span class="link-copy">
+          <span class="link-tag">ارتباط مستقیم</span>
+          <span class="link-title">توضیحات بیشتر و مشاوره</span>
+          <p class="link-desc">جهت دریافت توضیحات بیشتر، از طریق روبیکا با ما در ارتباط باشید.</p>
+        </span>
+        <svg class="link-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+
+      <!-- Destination 3: educational channel -->
+      <a class="link-card" href="https://rubika.ir/Parto_Virology_Laboratory" target="_blank" rel="noopener">
+        <span class="link-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </span>
+        <span class="link-copy">
+          <span class="link-tag">آموزش تخصصی</span>
+          <span class="link-title">آشنایی با بیماری‌های ویروسی</span>
+          <p class="link-desc">برای آشنایی با بیماری‌های ویروسی و روش‌های تشخیص آن‌ها، کانال ما در روبیکا را دنبال کنید.</p>
+        </span>
+        <svg class="link-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+
+    </main>
+
+    <footer>آزمایشگاه ویروس‌شناسی پرتو</footer>
+
+  </div>
+
+  <script>
+    /**
+     * Generates a small field of soft, drifting circles behind the page
+     * to evoke a petri dish / culture-plate atmosphere.
+     * Kept purely decorative and lightweight — no external dependencies.
+     */
+    (function renderLabField() {
+      const field = document.getElementById('labField');
+      const particleCount = 14;
+      const colors = ['rgba(63,194,174,0.55)', 'rgba(227,162,59,0.35)'];
+
+      for (let i = 0; i < particleCount; i++) {
+        const dot = document.createElement('span');
+        const size = 40 + Math.random() * 120;
+
+        dot.style.width = size + 'px';
+        dot.style.height = size + 'px';
+        dot.style.left = Math.random() * 100 + '%';
+        dot.style.top = Math.random() * 100 + '%';
+        dot.style.animationDelay = (Math.random() * 8) + 's';
+        dot.style.animationDuration = (14 + Math.random() * 10) + 's';
+        dot.style.background = `radial-gradient(circle at 35% 35%, ${colors[i % colors.length]}, rgba(0,0,0,0) 70%)`;
+
+        field.appendChild(dot);
+      }
+    })();
+  </script>
+
+</body>
+</html>
